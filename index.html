@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Overhead</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+
+    <aside class="left">
+      <div class="brand">Overhead</div>
+      <a href="#planner">Planner</a>
+      <a href="#method">How It Works</a>
+      <a href="#graphs">Reading the Graphs</a>
+      <p>Data Sources</p>
+      <a href="https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/ApJS/230/7" target="_blank" rel="noopener">Perley &amp; Butler</a>
+      <a href="https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=VIII/65" target="_blank" rel="noopener">NVSS</a>
+      <a href="https://www.atnf.csiro.au/research/pulsar/psrcat/" target="_blank" rel="noopener">ATNF pulsars</a>
+      <a href="https://fermi.gsfc.nasa.gov/ssc/data/access/lat/14yr_catalog/" target="_blank" rel="noopener">Fermi 4FGL</a>
+      <a href="https://github.com/mattiaverga/OpenNGC" target="_blank" rel="noopener">OpenNGC</a>
+    </aside>
+
+    <main>
+      <h1 id="planner">Planner</h1>
+
+      <!-- Location and date -->
+      <fieldset>
+        <label>Latitude (°N)<input id="lat" type="number" step="any" min="-90" max="90" value="40.11"></label>
+        <label>Longitude (°E)<input id="lon" type="number" step="any" min="-180" max="180" value="-88.21"></label>
+        <label>Date<input id="date" type="date"></label>
+        <button id="geo" type="button">Use My Location</button>
+      </fieldset>
+
+      <!-- Dish and receiver -->
+      <fieldset>
+        <label>Dish Diameter (m)<input id="D" type="number" step="any" value="3"></label>
+        <label>Aperture Efficiency<input id="eta" type="number" step="0.05" value="0.55"></label>
+        <label>Frequency (MHz)<input id="f" type="number" value="1420"></label>
+        <label>System Temp (K)<input id="T" type="number" value="150"></label>
+        <label>Bandwidth (MHz)<input id="bw" type="number" step="any" value="2"></label>
+        <label>Integration (s)<input id="tau" type="number" value="600"></label>
+      </fieldset>
+
+      <!-- Filters -->
+      <fieldset>
+        <label>Band<select id="band">
+          <option value="">All Bands</option>
+          <option>Radio</option>
+          <option>Microwave</option>
+          <option>Infrared</option>
+          <option>Optical</option>
+          <option>Ultraviolet</option>
+          <option>X-ray</option>
+          <option value="Gamma-ray">Gamma-Ray</option>
+        </select></label>
+        <label>How to Observe<select id="how">
+          <option value="">Any Method</option>
+          <option value="radio">My Radio Dish</option>
+          <option value="optical">Optical Instrument</option>
+          <option value="data">Observatory Data Only</option>
+        </select></label>
+        <label>Min. Radio Flux (Jy)<input id="minS" type="number" step="any" min="0" value="5"></label>
+        <label>Show<select id="reach">
+          <option value="">Everything Above 20°</option>
+          <option value="1">Only What I Can Reach</option>
+        </select></label>
+      </fieldset>
+
+      <p id="status" class="mute" role="status"></p>
+      <div id="list"></div>
+
+      <h2 id="method">How It Works</h2>
+
+      <div class="box">
+        <div class="box-title">Altitude</div>
+        <p>Altitude <i>h</i> comes from your latitude φ, the object’s right ascension α and declination δ, and local sidereal time:</p>
+        <div class="scroll">
+          <math display="block"><mi>sin</mi><mi>h</mi><mo>=</mo><mi>sin</mi><mi>φ</mi><mi>sin</mi><mi>δ</mi><mo>+</mo><mi>cos</mi><mi>φ</mi><mi>cos</mi><mi>δ</mi><mi>cos</mi><mi>H</mi><mo>,</mo><mspace width="1em"/>
+            <mi>H</mi><mo>=</mo><mtext>LST</mtext><mo>−</mo><mi>α</mi>
+          </math>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title">Radio Signal-to-Noise</div>
+        <p>For a steady, unresolved source much weaker than the system noise:</p>
+        <div class="scroll">
+          <math display="block">
+            <mtext>S/N</mtext><mo>≈</mo><mfrac><mrow><mi>S</mi><msub><mi>A</mi><mtext>eff</mtext></msub></mrow><mrow><mn>2</mn><mi>k</mi><msub><mi>T</mi><mtext>sys</mtext></msub></mrow></mfrac><msqrt><mrow><mi>Δ</mi><mi>ν</mi><mi>τ</mi></mrow></msqrt>
+          </math>
+        </div>
+      </div>
+
+      <p>Pulsar estimates add a folding factor, using the catalog pulse width, or 5% of the period if none is listed. They ignore dispersion and scintillation. Extended sources can be larger than your beam, and the Sun is strong enough to break the weak-source assumption. Gain drift usually keeps real results below these numbers. A value of 5 or more counts as reachable.</p>
+      <p>Microwave results are the Perley &amp; Butler calibrators, with flux extrapolated from 1.4 GHz, so treat high-frequency estimates as rough. The atmosphere blocks X-rays, most ultraviolet and most gamma rays, so those objects are marked as observatory data only.</p>
+      <p>Catalog values come from ATNF, Perley &amp; Butler, NVSS, OpenNGC (CC BY-SA 4.0) and Fermi 4FGL-DR4. Each result shows its source and retrieval date. Thumbnails are visible-light views from the Digitized Sky Survey (DSS2), served by CDS hips2fits. Fluxes vary with time, and one object can appear once per catalog.</p>
+
+      <h2 id="graphs">Reading the Graphs</h2>
+      <p>Each graph shows one object’s altitude from about local noon to the next noon.</p>
+      <ul>
+        <li>The horizontal axis is time, in this device’s time zone.</li>
+        <li>The vertical axis is altitude: 0° is the horizon and 90° is straight overhead.</li>
+        <li>The dashed line marks 20°. The object is counted as observable above it.</li>
+        <li>Shaded areas are dark sky, with the Sun more than 12° below the horizon. Optical targets need both darkness and 20° of altitude.</li>
+        <li>The colored line is the object’s path. Orange is radio and blue is optical.</li>
+      </ul>
+    </main>
+
+  </div>
+</body>
+</html>
