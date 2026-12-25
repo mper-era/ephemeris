@@ -55,70 +55,70 @@
       </fieldset>
 
       <!-- Filters -->
-      <fieldset>
+    <fieldset>
         <label>Band<select id="band">
-          <option value="">All Bands</option>
-          <option>Radio</option>
-          <option>Microwave</option>
-          <option>Infrared</option>
-          <option>Optical</option>
-          <option>Ultraviolet</option>
-          <option>X-ray</option>
-          <option value="Gamma-ray">Gamma-Ray</option>
+            <option value="">All Bands</option>
+            <option>Radio</option>
+            <option>Microwave</option>
+            <option>Infrared</option>
+            <option>Optical</option>
+            <option>Ultraviolet</option>
+            <option>X-ray</option>
+            <option value="Gamma-ray">Gamma-Ray</option>
         </select></label>
         <label>How to Observe<select id="how">
-          <option value="">Any Method</option>
-          <option value="radio">My Radio Dish</option>
-          <option value="optical">Optical Instrument</option>
-          <option value="data">Observatory Data Only</option>
+            <option value="">Any Method</option>
+            <option value="radio">My Radio Dish</option>
+            <option value="optical">Optical Instrument</option>
+            <option value="data">Observatory Data Only</option>
         </select></label>
         <label>Min. Radio Flux (Jy)<input id="minS" type="number" step="any" min="0" value="5"></label>
         <label>Show<select id="reach">
-          <option value="">Everything Above 20°</option>
-          <option value="1">Only What I Can Reach</option>
+            <option value="">Everything Above 20°</option>
+            <option value="1">Only What I Can Reach</option>
         </select></label>
-      </fieldset>
+    </fieldset>
 
-      <p id="status" class="mute" role="status"></p>
-      <div id="list"></div>
+    <p id="status" class="mute" role="status"></p>
+    <div id="list"></div>
 
-      <h2 id="method">How It Works</h2>
+    <h2 id="method">How It Works</h2>
 
-      <div class="box">
+    <div class="box">
         <div class="box-title">Altitude</div>
-        <p>Altitude <i>h</i> comes from your latitude φ, the object’s right ascension α and declination δ, and local sidereal time:</p>
-        <div class="scroll">
-          <math display="block"><mi>sin</mi><mi>h</mi><mo>=</mo><mi>sin</mi><mi>φ</mi><mi>sin</mi><mi>δ</mi><mo>+</mo><mi>cos</mi><mi>φ</mi><mi>cos</mi><mi>δ</mi><mi>cos</mi><mi>H</mi><mo>,</mo><mspace width="1em"/>
-            <mi>H</mi><mo>=</mo><mtext>LST</mtext><mo>−</mo><mi>α</mi>
-          </math>
+            <p>Altitude <i>h</i> comes from your latitude φ, the object’s right ascension α and declination δ, and local sidereal time:</p>
+            <div class="scroll">
+            <math display="block">
+                <mi>sin</mi><mi>h</mi><mo>=</mo><mi>sin</mi><mi>φ</mi><mi>sin</mi><mi>δ</mi><mo>+</mo><mi>cos</mi><mi>φ</mi><mi>cos</mi><mi>δ</mi><mi>cos</mi><mi>H</mi><mo>,</mo><mspace width="1em"/>
+                <mi>H</mi><mo>=</mo><mtext>LST</mtext><mo>−</mo><mi>α</mi>
+            </math>
         </div>
-      </div>
+    </div>
 
-      <div class="box">
+    <div class="box">
         <div class="box-title">Radio Signal-to-Noise</div>
-        <p>For a steady, unresolved source much weaker than the system noise:</p>
-        <div class="scroll">
-          <math display="block">
-            <mtext>S/N</mtext><mo>≈</mo><mfrac><mrow><mi>S</mi><msub><mi>A</mi><mtext>eff</mtext></msub></mrow><mrow><mn>2</mn><mi>k</mi><msub><mi>T</mi><mtext>sys</mtext></msub></mrow></mfrac><msqrt><mrow><mi>Δ</mi><mi>ν</mi><mi>τ</mi></mrow></msqrt>
-          </math>
+            <p>For a steady, unresolved source much weaker than the system noise:</p>
+            <div class="scroll">
+            <math display="block">
+                <mtext>S/N</mtext><mo>≈</mo><mfrac><mrow><mi>S</mi><msub><mi>A</mi><mtext>eff</mtext></msub></mrow><mrow><mn>2</mn><mi>k</mi><msub><mi>T</mi><mtext>sys</mtext></msub></mrow></mfrac><msqrt><mrow><mi>Δ</mi><mi>ν</mi><mi>τ</mi></mrow></msqrt>
+            </math>
         </div>
-      </div>
+    </div>
 
-      <p>Pulsar estimates add a folding factor, using the catalog pulse width, or 5% of the period if none is listed. They ignore dispersion and scintillation. Extended sources can be larger than your beam, and the Sun is strong enough to break the weak-source assumption. Gain drift usually keeps real results below these numbers. A value of 5 or more counts as reachable.</p>
-      <p>Microwave results are the Perley &amp; Butler calibrators, with flux extrapolated from 1.4 GHz, so treat high-frequency estimates as rough. The atmosphere blocks X-rays, most ultraviolet and most gamma rays, so those objects are marked as observatory data only.</p>
-      <p>Catalog values come from ATNF, Perley &amp; Butler, NVSS, OpenNGC (CC BY-SA 4.0) and Fermi 4FGL-DR4. Each result shows its source and retrieval date. Thumbnails are visible-light views from the Digitized Sky Survey (DSS2), served by CDS hips2fits. Fluxes vary with time, and one object can appear once per catalog.</p>
+    <p>Pulsar estimates add a folding factor, using the catalog pulse width, or 5% of the period if none is listed. They ignore dispersion and scintillation. Extended sources can be larger than your beam, and the Sun is strong enough to break the weak-source assumption. Gain drift usually keeps real results below these numbers. A value of 5 or more counts as reachable.</p>
+    <p>Microwave results are the Perley &amp; Butler calibrators, with flux extrapolated from 1.4 GHz, so treat high-frequency estimates as rough. The atmosphere blocks X-rays, most ultraviolet and most gamma rays, so those objects are marked as observatory data only.</p>
+    <p>Catalog values come from ATNF, Perley &amp; Butler, NVSS, OpenNGC (CC BY-SA 4.0) and Fermi 4FGL-DR4. Each result shows its source and retrieval date. Thumbnails are visible-light views from the Digitized Sky Survey (DSS2), served by CDS hips2fits. Fluxes vary with time, and one object can appear once per catalog.</p>
 
-      <h2 id="graphs">Reading the Graphs</h2>
-      <p>Each graph shows one object’s altitude from about local noon to the next noon.</p>
-      <ul>
+    <h2 id="graphs">Reading the Graphs</h2>
+    <p>Each graph shows one object’s altitude from about local noon to the next noon.</p>
+    <ul>
         <li>The horizontal axis is time, in this device’s time zone.</li>
         <li>The vertical axis is altitude: 0° is the horizon and 90° is straight overhead.</li>
         <li>The dashed line marks 20°. The object is counted as observable above it.</li>
         <li>Shaded areas are dark sky, with the Sun more than 12° below the horizon. Optical targets need both darkness and 20° of altitude.</li>
         <li>The colored line is the object’s path. Orange is radio and blue is optical.</li>
-      </ul>
+    </ul>
     </main>
-
-  </div>
+    </div>
 </body>
 </html>
