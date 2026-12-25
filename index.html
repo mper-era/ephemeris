@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Overhead</title>
+  <title>Ephemeris</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
@@ -11,28 +12,31 @@
   <div class="layout">
 
     <aside class="left">
-      <div class="brand">Overhead</div>
-      <a href="#planner">Planner</a>
-      <a href="#method">How It Works</a>
-      <a href="#graphs">Reading the Graphs</a>
-      <p>Data Sources</p>
-      <a href="https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/ApJS/230/7" target="_blank" rel="noopener">Perley &amp; Butler</a>
-      <a href="https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=VIII/65" target="_blank" rel="noopener">NVSS</a>
-      <a href="https://www.atnf.csiro.au/research/pulsar/psrcat/" target="_blank" rel="noopener">ATNF pulsars</a>
-      <a href="https://fermi.gsfc.nasa.gov/ssc/data/access/lat/14yr_catalog/" target="_blank" rel="noopener">Fermi 4FGL</a>
-      <a href="https://github.com/mattiaverga/OpenNGC" target="_blank" rel="noopener">OpenNGC</a>
+        <div class="brand" style="display: flex; align-items: center; gap: 8px;">
+        <img src="logo.png" alt="" width="28" height="28">
+            Ephemeris
+        </div>
+        <a href="#planner">Planner</a>
+        <a href="#method">How It Works</a>
+        <a href="#graphs">Reading the Graphs</a>
+        <p>Data Sources</p>
+        <a href="https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/ApJS/230/7" target="_blank" rel="noopener">Perley &amp; Butler</a>
+        <a href="https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=VIII/65" target="_blank" rel="noopener">NVSS</a>
+        <a href="https://www.atnf.csiro.au/research/pulsar/psrcat/" target="_blank" rel="noopener">ATNF pulsars</a>
+        <a href="https://fermi.gsfc.nasa.gov/ssc/data/access/lat/14yr_catalog/" target="_blank" rel="noopener">Fermi 4FGL</a>
+        <a href="https://github.com/mattiaverga/OpenNGC" target="_blank" rel="noopener">OpenNGC</a>
     </aside>
 
     <main>
-      <h1 id="planner">Planner</h1>
+        <h1 id="planner">Planner</h1>
 
-      <!-- Location and date -->
-      <fieldset>
-        <label>Latitude (°N)<input id="lat" type="number" step="any" min="-90" max="90" value="40.11"></label>
-        <label>Longitude (°E)<input id="lon" type="number" step="any" min="-180" max="180" value="-88.21"></label>
-        <label>Date<input id="date" type="date"></label>
-        <button id="geo" type="button">Use My Location</button>
-      </fieldset>
+        <!-- Location and date -->
+        <fieldset>
+            <label>Latitude (°N)<input id="lat" type="number" step="any" min="-90" max="90" value="40.11"></label>
+            <label>Longitude (°E)<input id="lon" type="number" step="any" min="-180" max="180" value="-88.21"></label>
+            <label>Date<input id="date" type="date"></label>
+            <button id="geo" type="button">Use My Location</button>
+        </fieldset>
 
       <!-- Dish and receiver -->
       <fieldset>
