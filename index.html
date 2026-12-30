@@ -37,7 +37,7 @@
 
     <main>
         <h1 id="planner">Planner</h1>
-        <p>Ephemeris is a free sky planner that shows which astronomical objects are above you on a given night and how you could observe them. Enter your location, date and dish settings to see which objects rise at least 20° above your horizon from noon to the next noon. Use the filters to narrow the list by wavelength band, observing method or minimum radio flux. Each result shows when the object is highest, how you can observe it and a graph of its altitude, with links to learn more.</p>
+        <p>Ephemeris is a free sky planner that shows which astronomical objects are above you on a given night and how you could observe them. Enter your location, date and dish settings to see which objects rise above your minimum altitude and local horizon from noon to the next noon. Use the filters to narrow the list by wavelength band, observing method or minimum radio flux. Each result shows when the object is highest, how you can observe it and a graph of its altitude, with links to learn more.</p>
 
         <!-- Location and date -->
         <fieldset>
@@ -46,6 +46,14 @@
             <label>Date<input id="date" type="date"></label>
             <button id="geo" type="button">Use My Location</button>
         </fieldset>
+
+      <!-- Local horizon -->
+      <fieldset>
+        <label>Local Horizon (.hrz or .txt)<input id="hrz" type="file" accept=".hrz,.txt"></label>
+        <label>Min. Altitude (°)<input id="minAlt" type="number" step="any" min="0" max="89" value="20"></label>
+        <button id="hrzClear" type="button" hidden>Remove Horizon</button>
+        <small id="hrzInfo" role="status">No horizon loaded</small>
+      </fieldset>
 
       <!-- Dish and receiver -->
       <fieldset>
@@ -77,7 +85,7 @@
         </select></label>
         <label>Min. Radio Flux (Jy)<input id="minS" type="number" step="any" min="0" value="5"></label>
         <label>Show<select id="reach">
-            <option value="">Everything Above 20°</option>
+            <option value="">Everything Visible</option>
             <option value="1">Only What I Can Reach</option>
         </select></label>
     </fieldset>
@@ -108,6 +116,7 @@
         </div>
     </div>
 
+    <p>Horizon files list one azimuth and altitude pair per line, in degrees, with azimuth measured from true north through east. The site draws straight lines between points. The file stays in your browser.</p>
     <p>Pulsar estimates add a folding factor, using the catalog pulse width, or 5% of the period if none is listed. They ignore dispersion and scintillation. Extended sources can be larger than your beam, and the Sun is strong enough to break the weak-source assumption. Gain drift usually keeps real results below these numbers. A value of 5 or more counts as reachable.</p>
     <p>Microwave results are the Perley &amp; Butler calibrators, with flux extrapolated from 1.4 GHz, so treat high-frequency estimates as rough. The atmosphere blocks X-rays, most ultraviolet and most gamma rays, so those objects are marked as observatory data only.</p>
     <p>Catalog values come from ATNF, Perley &amp; Butler, NVSS, OpenNGC (CC BY-SA 4.0) and Fermi 4FGL-DR4. Each result shows its source and retrieval date. Thumbnails are visible-light views from the Digitized Sky Survey (DSS2), served by CDS hips2fits. Fluxes vary with time, and one object can appear once per catalog.</p>
@@ -117,8 +126,9 @@
     <ul>
         <li>The horizontal axis is time, in this device’s time zone.</li>
         <li>The vertical axis is altitude: 0° is the horizon and 90° is straight overhead.</li>
-        <li>The dashed line marks 20°. The object is counted as observable above it.</li>
-        <li>Shaded areas are dark sky, with the Sun more than 12° below the horizon. Optical targets need both darkness and 20° of altitude.</li>
+        <li>The dashed line marks your minimum altitude (20° unless you change it).</li>
+        <li>With a horizon file loaded, the gray skyline is the obstruction height in the direction of the object at each moment. The object counts as observable only above both the skyline and the dashed line.</li>
+        <li>Shaded areas are dark sky, with the Sun more than 12° below the horizon. Optical targets also need darkness.</li>
         <li>The colored line is the object’s path. Orange is radio and blue is optical.</li>
     </ul>
 

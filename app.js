@@ -24,11 +24,36 @@ function moonPos(d) {
   const M = 134.963 + 13.064993 * d;
   return ecl(218.316 + 13.176396 * d + 6.289 * sin(M), 5.128 * sin(93.272 + 13.22935 * d), d);
 }
-function alt(o, d, lat, lon) {
+// Returns [altitude, azimuth] in degrees
+function pos(o, d, lat, lon) {
   const p = o.sun ? sunPos(d) : o.moon ? moonPos(d) : o;
   const H = 280.46061837 + 360.98564736629 * d + lon - p.ra * 15;
   let h = Math.asin(sin(lat) * sin(p.dec) + cos(lat) * cos(p.dec) * cos(H)) / r;
-  return o.moon ? h - 0.95 * cos(h) : h;
+  const az = Math.atan2(-cos(p.dec) * sin(H), sin(p.dec) * cos(lat) - cos(p.dec) * sin(lat) * cos(H)) / r;
+  return [o.moon ? h - 0.95 * cos(h) : h, mod(az, 360)];
+}
+const alt = (o, d, lat, lon) => pos(o, d, lat, lon)[0];
+let horizon = null; // [[az, alt], ...] sorted by azimuth
+function parseHorizon(text) {
+  const pts = [];
+  text.split(/\r?\n/).forEach((line, i) => {
+    const t = line.replace(/[#;].*/, "").trim();
+    if (!t) return;
+    const [az, h] = t.split(/[\s,]+/).map(Number);
+    if (!isFinite(az) || !isFinite(h) || Math.abs(h) > 90)
+      throw new Error(`Line ${i + 1} is not an “azimuth altitude” pair.`);
+    pts.push([az < 0 || az > 360 ? mod(az, 360) : az, h]);
+  });
+  if (pts.length < 2) throw new Error("The file needs at least two points.");
+  return pts.sort((p, q) => p[0] - q[0]);
+}
+// Straight-line interpolation between points, wrapping through north
+function horizonAt(az) {
+  let j = horizon.findIndex((p) => p[0] >= az);
+  if (j < 0) j = horizon.length;
+  const [a0, h0] = horizon[j - 1] || [horizon.at(-1)[0] - 360, horizon.at(-1)[1]];
+  const [a1, h1] = horizon[j] || [horizon[0][0] + 360, horizon[0][1]];
+  return a1 === a0 ? h1 : h0 + ((h1 - h0) * (az - a0)) / (a1 - a0);
 }
 const time = (ms) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 let limit = 50;
@@ -82,7 +107,7 @@ function render() {
       (i) =>
         !isFinite(+i.value) ||
         i.value === "" ||
-        (!i.checkValidity() && (i.id == "lat" || i.id == "lon")),
+        (!i.checkValidity() && ["lat", "lon", "minAlt"].includes(i.id)),
     ) || ["D", "eta", "f", "T", "bw", "tau"].some((i) => v(i) <= 0);
   if (bad || isNaN(day)) {
     $("status").textContent = "Fill in every field with a valid value to see the list.";
@@ -94,6 +119,7 @@ function render() {
     ts = [...Array(N)].map((_, i) => start + i * 6e5),
     ds = ts.map((t) => t / 864e5 + 2440587.5 - 2451545);
   const dark = ds.map((d) => alt({ sun: 1 }, d, lat, lon) < -12);
+  const minAlt = v("minAlt");
   let out = [];
   for (const o of cat) {
     if (
@@ -109,8 +135,12 @@ function render() {
     )
       continue;
     if (!o.psr && o.s < v("minS")) continue;
-    const hs = ds.map((d) => alt(o, d, lat, lon));
-    const up = hs.map((h, i) => h >= 20 && (o.how != "optical" || dark[i]));
+    const track = ds.map((d) => pos(o, d, lat, lon));
+    const hs = track.map((p) => p[0]);
+    const floor = horizon && track.map((p) => horizonAt(p[1]));
+    const up = hs.map(
+      (h, i) => h >= minAlt && (!floor || h > floor[i]) && (o.how != "optical" || dark[i]),
+    );
     if (!up.includes(true)) continue;
     let best = -1;
     hs.forEach((h, i) => {
@@ -127,7 +157,7 @@ function render() {
     }
     const ok = o.how == "optical" || snr >= 5;
     if ($("reach").value && !ok) continue;
-    out.push({ o, hs, up, best, snr, ok, rank: o.how == "data" ? 0 : ok ? 2 : 1 });
+    out.push({ o, hs, floor, up, best, snr, ok, rank: o.how == "data" ? 0 : ok ? 2 : 1 });
   }
   out.sort((a, b) => b.rank - a.rank || b.hs[b.best] - a.hs[a.best]);
   $("status").textContent = out.length
@@ -136,8 +166,26 @@ function render() {
   $("list").innerHTML =
     out
       .slice(0, limit)
-      .map(({ o, hs, up, best, snr, ok }) => {
+      .map(({ o, hs, floor, up, best, snr, ok }) => {
         const xy = (h, i) => `${i},${45 - Math.max(h, -10) / 2}`;
+        const spans = [];
+        up.forEach((u, i) => {
+          if (u && !up[i - 1]) spans.push([i, i]);
+          if (u) spans.at(-1)[1] = i;
+        });
+        const clear = horizon
+          ? " Clear " +
+            spans
+              .slice(0, 4)
+              .map(([s, e]) => `${time(ts[s])}–${time(ts[Math.min(e + 1, N - 1)])}`)
+              .join(", ") +
+            (spans.length > 4 ? ` and ${spans.length - 4} more` : "") +
+            "."
+          : "";
+        const skyline = floor
+          ? `<polygon points="0,50 ${floor.map(xy).join(" ")} 144,50" fill="var(--fg)" opacity=".22"/>`
+          : "";
+        const lineY = 45 - minAlt / 2;
         const method =
           o.how == "data"
             ? o.band == "Infrared"
@@ -152,8 +200,8 @@ function render() {
           snr == null
             ? ""
             : `, estimated S/N ${snr >= 100 ? Math.round(snr).toLocaleString() : snr.toPrecision(2)}`;
-        return `<div class="row"><div class="info">${pic(o)}<div><h3>${esc(o.n)}</h3><small>${esc(o.t)}</small> · <span class="tag ${o.how}">${method}</span>${est}<br><small>Highest ${Math.round(hs[best])}° at ${time(ts[best])}. Usable for ${(up.filter((x) => x).length / 6).toFixed(1)} h.</small> ${links(o)}</div></div>
-<div class="plot"><span class="y" style="top:0">90°</span><span class="y" style="top:73px">20°</span><svg viewBox="0 0 144 50" preserveAspectRatio="none" role="img" aria-label="Altitude from noon to noon">${dark.map((k, i) => (k ? `<rect x="${i}" width="1" height="50" fill="var(--line)" opacity=".45"/>` : "")).join("")}<path d="M0 35H144" stroke="var(--mute)" stroke-dasharray="2 3" fill="none"/><polyline points="${hs.map(xy).join(" ")}" fill="none" stroke="var(--${o.how == "optical" ? "opt" : o.how})" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="x">${[0, 36, 72, 108, 144].map((i) => `<span>${new Date(ts[i]).toLocaleTimeString([], { hour: "numeric" })}</span>`).join("")}</div></div></div>`;
+        return `<div class="row"><div class="info">${pic(o)}<div><h3>${esc(o.n)}</h3><small>${esc(o.t)}</small> · <span class="tag ${o.how}">${method}</span>${est}<br><small>Highest usable ${Math.round(hs[best])}° at ${time(ts[best])}. Usable for ${(up.filter((x) => x).length / 6).toFixed(1)} h.${clear}</small> ${links(o)}</div></div>
+<div class="plot"><span class="y" style="top:0">90°</span><span class="y" style="top:${lineY * 2.24 - 5}px">${minAlt}°</span><svg viewBox="0 0 144 50" preserveAspectRatio="none" role="img" aria-label="Altitude from noon to noon">${dark.map((k, i) => (k ? `<rect x="${i}" width="1" height="50" fill="var(--line)" opacity=".45"/>` : "")).join("")}${skyline}<path d="M0 ${lineY}H144" stroke="var(--mute)" stroke-dasharray="2 3" fill="none"/><polyline points="${hs.map(xy).join(" ")}" fill="none" stroke="var(--${o.how == "optical" ? "opt" : o.how})" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="x">${[0, 36, 72, 108, 144].map((i) => `<span>${new Date(ts[i]).toLocaleTimeString([], { hour: "numeric" })}</span>`).join("")}</div></div></div>`;
       })
       .join("") +
     (out.length > limit
@@ -162,14 +210,14 @@ function render() {
 }
 const n = new Date();
 $("date").value = new Date(n - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-const keep = ["lat", "lon", "D", "eta", "f", "T", "bw", "tau", "minS"];
+const keep = ["lat", "lon", "D", "eta", "f", "T", "bw", "tau", "minS", "minAlt"];
 try {
   const s = JSON.parse(localStorage.getItem("overhead") || "{}");
   keep.forEach((k) => {
     if (s[k] != null) $(k).value = s[k];
   });
 } catch (e) {}
-document.querySelectorAll("input,select").forEach(
+document.querySelectorAll("input:not([type=file]),select").forEach(
   (el) =>
     (el.onchange = () => {
       try {
@@ -181,6 +229,40 @@ document.querySelectorAll("input,select").forEach(
       render();
     }),
 );
+function setHorizon(text, name) {
+  horizon = parseHorizon(text);
+  $("hrzInfo").textContent = `Using ${name} (${horizon.length} points)`;
+  $("hrzClear").hidden = false;
+}
+$("hrz").onchange = async () => {
+  const file = $("hrz").files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    setHorizon(text, file.name);
+    try {
+      localStorage.setItem("overhead-hrz", JSON.stringify({ name: file.name, text }));
+    } catch (e) {}
+    limit = 50;
+    render();
+  } catch (e) {
+    $("hrzInfo").textContent = `Could not load ${file.name}. ${e.message}`;
+  }
+  $("hrz").value = "";
+};
+$("hrzClear").onclick = () => {
+  horizon = null;
+  try {
+    localStorage.removeItem("overhead-hrz");
+  } catch (e) {}
+  $("hrzInfo").textContent = "No horizon loaded";
+  $("hrzClear").hidden = true;
+  render();
+};
+try {
+  const s = JSON.parse(localStorage.getItem("overhead-hrz"));
+  if (s) setHorizon(s.text, s.name);
+} catch (e) {}
 $("geo").onclick = () => {
   const fail = () =>
     ($("status").textContent =

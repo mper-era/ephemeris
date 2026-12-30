@@ -345,3 +345,11 @@ math {
     --t: 88px;
   }
 }
+input[type="file"] {
+  width: auto;
+  max-width: 100%;
+}
+
+fieldset small {
+  align-self: end;
+}
