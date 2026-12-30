@@ -41,6 +41,11 @@
 
         <!-- Location and date -->
         <fieldset>
+            <label>Location Format<select id="locMode">
+                <option value="latlon">Latitude / Longitude</option>
+                <option value="grid">Maidenhead Locator</option>
+            </select></label>
+            <label id="gridBox" hidden>Maidenhead Locator<input id="grid" type="text" maxlength="8" placeholder="EN50vc" autocomplete="off" spellcheck="false"></label>
             <label>Latitude (°N)<input id="lat" type="number" step="any" min="-90" max="90" value="40.11"></label>
             <label>Longitude (°E)<input id="lon" type="number" step="any" min="-180" max="180" value="-88.21"></label>
             <label>Date<input id="date" type="date"></label>
